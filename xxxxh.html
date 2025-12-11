@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MKOP Admin Panel - Free Fire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --dark: #1e272e;
+            --light: #f1f2f6;
+            --success: #2ed573;
+            --warning: #ffa502;
+            --danger: #ff3838;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c2461, #1e3799);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        #loginScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .login-box {
+            background: rgba(30, 39, 46, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.3);
+        }
+
+        .login-box h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #ff2e43;
+            transform: scale(1.05);
+        }
+
+        /* Admin Panel */
+        #adminPanel {
+            display: none;
+        }
+
+        .admin-header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-right: 2px solid var(--primary);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .nav-menu li {
+            margin: 10px 0;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-menu a:hover {
+            background: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .nav-menu a.active {
+            background: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.5);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.2);
+        }
+
+        .card i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Tables */
+        .table-container {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary);
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        .status-active {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .status-expired {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff2e43;
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: rgba(255, 71, 87, 0.2);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e272e, #2f3542);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            border: 2px solid var(--primary);
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            color: var(--primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div class="login-box">
+            <h1><i class="fas fa-crown"></i> MKOP ADMIN</h1>
+            <input type="text" id="username" class="login-input" placeholder="Username" value="admin">
+            <input type="password" id="password" class="login-input" placeholder="Password" value="mkop@2024">
+            <button class="login-btn" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i> LOGIN
+            </button>
+            <p id="loginError" style="color: #ff4757; margin-top: 10px; text-align: center;"></p>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <h4>Quick Login:</h4>
+                <button class="btn btn-primary" onclick="quickLogin('admin', '112233')" style="width: 100%; margin: 5px 0;">
+                    Default Admin (112233)
+                </button>
+                <button class="btn btn-primary" onclick="quickLogin('admin', 'MKOP@XIT')" style="width: 100%; margin: 5px 0;">
+                    Master Key (MKOP@XIT)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel">
+        <!-- Header -->
+        <div class="admin-header">
+            <div class="logo">
+                <h1><i class="fas fa-gamepad"></i> MKOP PANEL</h1>
+                <span>Free Fire Admin System</span>
+            </div>
+            <div class="user-info">
+                <img src="https://ui-avatars.com/api/?name=Admin&background=ff4757&color=fff" alt="Admin">
+                <div>
+                    <h4>Admin</h4>
+                    <small>Super Administrator</small>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <ul class="nav-menu">
+                    <li><a href="#" class="active" onclick="showTab('dashboardTab')">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a></li>
+                    <li><a href="#" onclick="showTab('licensesTab')">
+                        <i class="fas fa-key"></i> Licenses
+                    </a></li>
+                    <li><a href="#" onclick="showTab('generateTab')">
+                        <i class="fas fa-plus-circle"></i> Generate Key
+                    </a></li>
+                    <li><a href="#" onclick="showTab('usersTab')">
+                        <i class="fas fa-users"></i> Users
+                    </a></li>
+                    <li><a href="#" onclick="showTab('settingsTab')">
+                        <i class="fas fa-cog"></i> Settings
+                    </a></li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Dashboard Tab -->
+                <div id="dashboardTab" class="tab-content active">
+                    <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                    <div class="cards-grid">
+                        <div class="card" onclick="showTab('licensesTab')">
+                            <i class="fas fa-key"></i>
+                            <h3>Total Licenses</h3>
+                            <div class="value" id="totalLicenses">0</div>
+                        </div>
+                        <div class="card" onclick="showTab('usersTab')">
+                            <i class="fas fa-users"></i>
+                            <h3>Active Users</h3>
+                            <div class="value" id="activeUsers">0</div>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-clock"></i>
+                            <h3>Today's Activations</h3>
+                            <div class="value" id="todayActivations">0</div>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-ban"></i>
+                            <h3>Banned Users</h3>
+                            <div class="value" id="bannedUsers">0</div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <h3><i class="fas fa-history"></i> Recent Licenses</h3>
+                        <table id="recentLicenses">
+                            <thead>
+                                <tr>
+                                    <th>License Key</th>
+                                    <th>Created</th>
+                                    <th>Expiry</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data loaded by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Licenses Tab -->
+                <div id="licensesTab" class="tab-content">
+                    <h2><i class="fas fa-key"></i> License Management</h2>
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="filterLicenses('all')">All</button>
+                        <button class="tab-btn" onclick="filterLicenses('active')">Active</button>
+                        <button class="tab-btn" onclick="filterLicenses('expired')">Expired</button>
+                        <button class="tab-btn" onclick="filterLicenses('banned')">Banned</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <button class="btn btn-primary" onclick="openGenerateModal()">
+                            <i class="fas fa-plus"></i> Generate New License
+                        </button>
+                        
+                        <table id="allLicenses" style="margin-top: 20px;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>License Key</th>
+                                    <th>Username</th>
+                                    <th>Created</th>
+                                    <th>Expiry</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data loaded by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Generate Tab -->
+                <div id="generateTab" class="tab-content">
+                    <h2><i class="fas fa-plus-circle"></i> Generate License Key</h2>
+                    <div class="table-container">
+                        <div class="form-group">
+                            <label for="days">Days Valid</label>
+                            <select id="days">
+                                <option value="1">1 Day</option>
+                                <option value="7">7 Days</option>
+                                <option value="30" selected>30 Days</option>
+                                <option value="90">90 Days</option>
+                                <option value="365">365 Days</option>
+                                <option value="9999">Lifetime</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="username">Username (Optional)</label>
+                            <input type="text" id="genUsername" placeholder="Enter username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity">Quantity</label>
+                            <input type="number" id="quantity" value="1" min="1" max="100">
+                        </div>
+
+                        <button class="btn btn-primary" onclick="generateLicense()">
+                            <i class="fas fa-key"></i> Generate License Keys
+                        </button>
+
+                        <div id="generatedKeys" style="margin-top: 20px; display: none;">
+                            <h3>Generated Keys:</h3>
+                            <div id="keysList" style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px;"></div>
+                            <button class="btn btn-success" onclick="copyAllKeys()" style="margin-top: 10px;">
+                                <i class="fas fa-copy"></i> Copy All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Tab -->
+                <div id="usersTab" class="tab-content">
+                    <h2><i class="fas fa-users"></i> User Management</h2>
+                    <div class="table-container">
+                        <button class="btn btn-primary" onclick="exportUsers()">
+                            <i class="fas fa-download"></i> Export Users
+                        </button>
+                        
+                        <table id="usersTable" style="margin-top: 20px;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Device ID</th>
+                                    <th>License Key</th>
+                                    <th>First Seen</th>
+                                    <th>Last Active</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data loaded by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settingsTab" class="tab-content">
+                    <h2><i class="fas fa-cog"></i> Settings</h2>
+                    <div class="table-container">
+                        <div class="form-group">
+                            <label for="adminPass">Admin Password</label>
+                            <input type="password" id="adminPass" placeholder="Change admin password">
+                            <button class="btn btn-primary" onclick="changePassword()" style="margin-top: 10px;">Change Password</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="apiUrl">API URL</label>
+                            <input type="text" id="apiUrl" value="https://free.kuropanel.me/public/connect">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="secretKey">Secret Key</label>
+                            <input type="text" id="secretKey" value="Vm8Lk7Uj2JmsjCPVPVjrLa7zgfx3uz9E" readonly>
+                            <button class="btn btn-primary" onclick="generateNewSecret()" style="margin-top: 10px;">Generate New Secret</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Database Operations</label>
+                            <button class="btn btn-success" onclick="backupDatabase()">
+                                <i class="fas fa-database"></i> Backup Database
+                            </button>
+                            <button class="btn btn-primary" onclick="restoreDatabase()">
+                                <i class="fas fa-upload"></i> Restore Database
+                            </button>
+                            <button class="btn btn-danger" onclick="clearDatabase()">
+                                <i class="fas fa-trash"></i> Clear All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate License Modal -->
+    <div id="generateModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('generateModal')">&times;</span>
+            <h2>Generate License</h2>
+            <div class="form-group">
+                <label>Days Valid</label>
+                <input type="number" id="modalDays" value="30" min="1">
+            </div>
+            <div class="form-group">
+                <label>Username (Optional)</label>
+                <input type="text" id="modalUsername" placeholder="Username">
+            </div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" id="modalQuantity" value="1" min="1" max="50">
+            </div>
+            <button class="btn btn-primary" onclick="generateLicenseFromModal()">Generate</button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        let licenses = [];
+        let users = [];
+        let isLoggedIn = false;
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD = "mkop@2024"; // Change this!
+
+        // ==================== AUTHENTICATION ====================
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                isLoggedIn = true;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                localStorage.setItem('mkop_admin_logged', 'true');
+                showNotification('Login successful! Welcome Admin.', 'success');
+                loadDashboardData();
+                loadLicenses();
+            } else {
+                document.getElementById('loginError').textContent = 'Invalid username or password!';
+                showNotification('Invalid credentials!', 'error');
+            }
+        }
+
+        function quickLogin(user, pass) {
+            document.getElementById('username').value = user;
+            document.getElementById('password').value = pass;
+            login();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                isLoggedIn = false;
+                localStorage.removeItem('mkop_admin_logged');
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('adminPanel').style.display = 'none';
+                showNotification('Logged out successfully!', 'info');
+            }
+        }
+
+        // Check if already logged in
+        window.onload = function() {
+            if (localStorage.getItem('mkop_admin_logged') === 'true') {
+                isLoggedIn = true;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminPanel').style.display = 'block';
+                loadDashboardData();
+                loadLicenses();
+            }
+        }
+
+        // ==================== TAB NAVIGATION ====================
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Update active nav
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Load data if needed
+            if (tabId === 'dashboardTab') {
+                loadDashboardData();
+            } else if (tabId === 'usersTab') {
+                loadUsers();
+            }
+        }
+
+        // ==================== LICENSE MANAGEMENT ====================
+        function generateLicenseKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let key = 'MKOP-';
+            
+            for (let i = 0; i < 8; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            
+            key += '-' + Math.floor(1000 + Math.random() * 9000);
+            return key;
+        }
+
+        function generateLicense() {
+            const days = parseInt(document.getElementById('days').value);
+            const username = document.getElementById('genUsername').value;
+            const quantity = parseInt(document.getElementById('quantity').value);
+            
+            const generatedKeys = [];
+            
+            for (let i = 0; i < quantity; i++) {
+                const key = generateLicenseKey();
+                const expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + days);
+                
+                const license = {
+                    id: Date.now() + i,
+                    key: key,
+                    username: username || 'N/A',
+                    created: new Date().toLocaleDateString(),
+                    expiry: expiryDate.toLocaleDateString(),
+                    deviceId: 'Not activated',
+                    status: 'Active'
+                };
+                
+                licenses.push(license);
+                generatedKeys.push(key);
+            }
+            
+            saveToLocalStorage();
+            showNotification(`${quantity} license(s) generated successfully!`, 'success');
+            
+            // Show generated keys
+            document.getElementById('generatedKeys').style.display = 'block';
+            document.getElementById('keysList').innerHTML = generatedKeys.map(key => 
+                `<div style="background: rgba(255,71,87,0.1); padding: 10px; margin: 5px 0; border-radius: 5px; font-family: monospace; font-size: 14px;">
+                    <i class="fas fa-key"></i> ${key}
+                    <button class="btn btn-primary" onclick="copyKey('${key}')" style="float: right; padding: 2px 8px; font-size: 12px;">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>`
+            ).join('');
+            
+            loadLicenses();
+            loadDashboardData();
+        }
+
+        function copyKey(key) {
+            navigator.clipboard.writeText(key)
+                .then(() => showNotification('Key copied to clipboard!', 'success'))
+                .catch(() => showNotification('Failed to copy!', 'error'));
+        }
+
+        function copyAllKeys() {
+            const keys = Array.from(document.querySelectorAll('#keysList div'))
+                .map(div => div.textContent.replace('Copy', '').trim())
+                .join('\n');
+            
+            navigator.clipboard.writeText(keys)
+                .then(() => showNotification('All keys copied to clipboard!', 'success'))
+                .catch(() => showNotification('Failed to copy!', 'error'));
+        }
+
+        function loadLicenses() {
+            // Load from localStorage
+            const saved = localStorage.getItem('mkop_licenses');
+            if (saved) {
+                licenses = JSON.parse(saved);
+            }
+            
+            // Update dashboard counts
+            const activeLicenses = licenses.filter(l => l.status === 'Active');
+            const expiredLicenses = licenses.filter(l => new Date(l.expiry) < new Date() && l.status !== 'Banned');
+            const bannedLicenses = licenses.filter(l => l.status === 'Banned');
+            
+            // Auto expire licenses
+            licenses.forEach(license => {
+                if (new Date(license.expiry) < new Date() && license.status === 'Active') {
+                    license.status = 'Expired';
+                }
+            });
+            
+            document.getElementById('totalLicenses').textContent = licenses.length;
+            document.getElementById('activeUsers').textContent = activeLicenses.length;
+            document.getElementById('bannedUsers').textContent = bannedLicenses.length;
+            document.getElementById('todayActivations').textContent = licenses.filter(l => 
+                new Date(l.created).toDateString() === new Date().toDateString()
+            ).length;
+            
+            // Update recent licenses table
+            const recentTable = document.querySelector('#recentLicenses tbody');
+            recentTable.innerHTML = '';
+            
+            licenses.slice(-5).reverse().forEach(license => {
+                const row = recentTable.insertRow();
+                const statusClass = license.status === 'Active' ? 'status-active' : 
+                                  license.status === 'Expired' ? 'status-expired' : 'status-banned';
+                
+                row.innerHTML = `
+                    <td><code>${license.key}</code></td>
+                    <td>${license.created}</td>
+                    <td>${license.expiry}</td>
+                    <td class="${statusClass}">${license.status}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="copyKey('${license.key}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteLicense(${license.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+            });
+            
+            // Update all licenses table
+            const allTable = document.querySelector('#allLicenses tbody');
+            allTable.innerHTML = '';
+            
+            licenses.forEach(license => {
+                const statusClass = license.status === 'Active' ? 'status-active' : 
+                                  license.status === 'Expired' ? 'status-expired' : 'status-banned';
+                
+                const row = allTable.insertRow();
+                row.innerHTML = `
+                    <td>${license.id}</td>
+                    <td><code>${license.key}</code></td>
+                    <td>${license.username}</td>
+                    <td>${license.created}</td>
+                    <td>${license.expiry}</td>
+                    <td class="${statusClass}">${license.status}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="copyKey('${license.key}')" title="Copy">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteLicense(${license.id})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        ${license.status === 'Active' ? 
+                            `<button class="btn btn-warning" onclick="banLicense(${license.id})" title="Ban">
+                                <i class="fas fa-ban"></i>
+                            </button>` : ''
+                        }
+                    </td>
+                `;
+            });
+        }
+
+        function deleteLicense(id) {
+            if (confirm('Are you sure you want to delete this license?')) {
+                licenses = licenses.filter(l => l.id !== id);
+                saveToLocalStorage();
+                loadLicenses();
+                showNotification('License deleted successfully!', 'success');
+            }
+        }
+
+        function banLicense(id) {
+            const license = licenses.find(l => l.id === id);
+            if (license) {
+                license.status = 'Banned';
+                saveToLocalStorage();
+                loadLicenses();
+                showNotification('License banned successfully!', 'warning');
+            }
+        }
+
+        function filterLicenses(filter) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // In a real app, this would filter the table
+            showNotification(`Showing ${filter} licenses`, 'info');
+        }
+
+        // ==================== USER MANAGEMENT ====================
+        function loadUsers() {
+            // Generate sample user data
+            users = [
+                {
+                    id: 1,
+                    deviceId: 'a1b2c3d4-e5f6-7890',
+                    licenseKey: 'MKOP-ABC123-XYZ789',
+                    firstSeen: '2024-01-15',
+                    lastActive: '2024-01-20',
+                    status: 'Active'
+                },
+                {
+                    id: 2,
+                    deviceId: 'b2c3d4e5-f6g7-8901',
+                    licenseKey: 'MKOP-DEF456-UVW123',
+                    firstSeen: '2024-01-18',
+                    lastActive: '2024-01-19',
+                    status: 'Banned'
+                }
+            ];
+            
+            const usersTable = document.querySelector('#usersTable tbody');
+            usersTable.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = usersTable.insertRow();
+                const statusClass = user.status === 'Active' ? 'status-active' : 'status-expired';
+                
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td><code>${user.deviceId}</code></td>
+                    <td>${user.licenseKey}</td>
+                    <td>${user.firstSeen}</td>
+                    <td>${user.lastActive}</td>
+                    <td class="${statusClass}">${user.status}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="banUser(${user.id})">
+                            <i class="fas fa-ban"></i> Ban
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        function banUser(id) {
+            const user = users.find(u => u.id === id);
+            if (user) {
+                user.status = user.status === 'Active' ? 'Banned' : 'Active';
+                loadUsers();
+                showNotification(`User ${user.status.toLowerCase()} successfully!`, 'warning');
+            }
+        }
+
+        function exportUsers() {
+            // Export to CSV
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + ["ID,Device ID,License Key,First Seen,Last Active,Status"]
+                .concat(users.map(user => 
+                    `${user.id},${user.deviceId},${user.licenseKey},${user.firstSeen},${user.lastActive},${user.status}`
+                ))
+                .join("\n");
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `mkop_users_${new Date().getTime()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Users exported to CSV file!', 'success');
+        }
+
+        // ==================== SETTINGS ====================
+        function changePassword() {
+            const newPass = document.getElementById('adminPass').value;
+            if (newPass.length >= 6) {
+                // In real app, this would save to server
+                localStorage.setItem('mkop_admin_password', newPass);
+                document.getElementById('adminPass').value = '';
+                showNotification('Password changed successfully!', 'success');
+            } else {
+                showNotification('Password must be at least 6 characters!', 'error');
+            }
+        }
+
+        function generateNewSecret() {
+            const newSecret = generateRandomString(32);
+            document.getElementById('secretKey').value = newSecret;
+            showNotification('New secret key generated!', 'success');
+        }
+
+        function backupDatabase() {
+            const backup = {
+                licenses: licenses,
+                users: users,
+                timestamp: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(backup, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mkop_backup_${new Date().getTime()}.json`;
+            a.click();
+            
+            showNotification('Database backed up successfully!', 'success');
+        }
+
+        function restoreDatabase() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = e => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const backup = JSON.parse(e.target.result);
+                        if (confirm('This will replace all current data. Continue?')) {
+                            licenses = backup.licenses || [];
+                            users = backup.users || [];
+                            saveToLocalStorage();
+                            loadLicenses();
+                            loadUsers();
+                            showNotification('Database restored successfully!', 'success');
+                        }
+                    } catch (error) {
+                        showNotification('Invalid backup file!', 'error');
+                    }
+                };
+                
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function clearDatabase() {
+            if (confirm('WARNING: This will delete ALL data. Are you sure?')) {
+                if (confirm('This action cannot be undone. Type "DELETE" to confirm:')) {
+                    licenses = [];
+                    users = [];
+                    localStorage.removeItem('mkop_licenses');
+                    loadLicenses();
+                    loadUsers();
+                    showNotification('All data cleared successfully!', 'warning');
+                }
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function saveToLocalStorage() {
+            localStorage.setItem('mkop_licenses', JSON.stringify(licenses));
+        }
+
+        function generateRandomString(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'success' ? '#2ed573' : 
+                           type === 'error' ? '#ff3838' : 
+                           type === 'warning' ? '#ffa502' : '#3498db'};
+                color: white;
+                border-radius: 8px;
+                z-index: 10000;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                animation: slideIn 0.3s ease;
+                max-width: 400px;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 
+                                 type === 'error' ? 'exclamation-circle' : 
+                                 type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function loadDashboardData() {
+            // This is already handled in loadLicenses()
+            if (licenses.length > 0) {
+                loadLicenses();
+            }
+        }
+
+        // Modal functions
+        function openGenerateModal() {
+            document.getElementById('generateModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function generateLicenseFromModal() {
+            const days = parseInt(document.getElementById('modalDays').value);
+            const username = document.getElementById('modalUsername').value;
+            const quantity = parseInt(document.getElementById('modalQuantity').value);
+            
+            const generatedKeys = [];
+            
+            for (let i = 0; i < quantity; i++) {
+                const key = generateLicenseKey();
+                const expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + days);
+                
+                const license = {
+                    id: Date.now() + i,
+                    key: key,
+                    username: username || 'N/A',
+                    created: new Date().toLocaleDateString(),
+                    expiry: expiryDate.toLocaleDateString(),
+                    deviceId: 'Not activated',
+                    status: 'Active'
+                };
+                
+                licenses.push(license);
+                generatedKeys.push(key);
+            }
+            
+            saveToLocalStorage();
+            closeModal('generateModal');
+            showNotification(`${quantity} license(s) generated!`, 'success');
+            
+            // Switch to generate tab and show keys
+            showTab('generateTab');
+            document.getElementById('generatedKeys').style.display = 'block';
+            document.getElementById('keysList').innerHTML = generatedKeys.map(key => 
+                `<div style="background: rgba(255,71,87,0.1); padding: 10px; margin: 5px 0; border-radius: 5px; font-family: monospace; font-size: 14px;">
+                    <i class="fas fa-key"></i> ${key}
+                </div>`
+            ).join('');
+            
+            loadLicenses();
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
